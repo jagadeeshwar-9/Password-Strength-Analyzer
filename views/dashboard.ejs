@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Admin Dashboard</h1>
+    <a href="/logout">
+    <button>Logout</button>
+</a>
+
+<br><br>
+
+    <table border="1" cellpadding="15">
+
+        <tr>
+            <th>Total Passwords</th>
+            <td><%= total %></td>
+        </tr>
+
+        <tr>
+            <th>Weak Passwords</th>
+            <td><%= weak %></td>
+        </tr>
+
+        <tr>
+            <th>Medium Passwords</th>
+            <td><%= medium %></td>
+        </tr>
+
+        <tr>
+            <th>Strong Passwords</th>
+            <td><%= strong %></td>
+        </tr>
+
+        <tr>
+            <th>Very Strong Passwords</th>
+            <td><%= veryStrong %></td>
+        </tr>
+        <tr>
+    <th>Latest Analysis</th>
+
+    <td>
+
+        <% if(latestPassword){ %>
+
+            <%= latestPassword.createdAt.toDateString() %>
+
+        <% } else { %>
+
+            No Data
+
+        <% } %>
+
+    </td>
+
+</tr>
+
+    </table>
+
+    <br>
+
+    <h2>Password Statistics</h2>
+
+    <canvas
+        id="passwordChart"
+        width="600"
+        height="300"
+        data-weak="<%= weak %>"
+        data-medium="<%= medium %>"
+        data-strong="<%= strong %>"
+        data-verystrong="<%= veryStrong %>">
+    </canvas>
+
+    <br><br>
+
+
+
+<br>
+
+<form action="/deleteAll" method="POST">
+
+    <button type="submit">
+
+        Delete All Password History
+
+    </button>
+
+</form>
+
+<br>
+
+<a href="/">
+
+    <button>
+
+        Back to Home
+
+    </button>
+
+</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const canvas = document.getElementById("passwordChart");
+
+const weak = Number(canvas.dataset.weak);
+const medium = Number(canvas.dataset.medium);
+const strong = Number(canvas.dataset.strong);
+const veryStrong = Number(canvas.dataset.verystrong);
+
+const ctx = canvas.getContext("2d");
+
+new Chart(ctx, {
+    type: "bar",
+    data: {
+        labels: ["Weak", "Medium", "Strong", "Very Strong"],
+        datasets: [{
+            label: "Number of Passwords",
+            data: [weak, medium, strong, veryStrong],
+            backgroundColor: [
+                "red",
+                "orange",
+                "green",
+                "darkgreen"
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+
+</script>
+
+<footer>
+
+    <p>
+        © 2026 Password Strength Analyzer |
+        Developed by Jagadeeshwar
+    </p>
+
+</footer>
+
+</body>
+
+</html>

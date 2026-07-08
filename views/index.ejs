@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Analyzer</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Password Strength Analyzer</h1>
+
+    <form action="/analyze" method="POST">
+
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter Password"
+            required
+            onkeyup="checkStrength()">
+
+        <p id="liveResult"></p>
+
+        <p id="score"></p>
+
+        <h3>Suggestions</h3>
+
+        <ul id="tips"></ul>
+
+        <br>
+
+        <button type="button" onclick="togglePassword()">
+            Show / Hide Password
+        </button>
+
+        <br><br>
+
+        <button type="submit">
+            Analyze Password
+        </button>
+
+        <br><br>
+
+        <button type="button" onclick="generatePassword()">
+            Generate Strong Password
+        </button>
+
+    </form>
+
+    <br>
+
+    <h2>Result</h2>
+
+<div class="strength-bar">
+    <div
+        id="strengthFill"
+        class="strength-fill"
+        data-width="<%= width %>"
+        data-color="<%= color %>">
+    </div>
+</div>
+
+<h2><%= strength %></h2>
+    <h2>Suggestions</h2>
+
+    <ul>
+
+        <% if (suggestions && suggestions.length > 0) { %>
+
+            <% suggestions.forEach(function(item){ %>
+
+                <li><%= item %></li>
+
+            <% }) %>
+
+        <% } else { %>
+
+            <li>No Suggestions</li>
+
+        <% } %>
+
+    </ul>
+
+    <hr>
+    <br>
+
+<a href="/export">
+    <br><br>
+
+<a href="/exportpdf">
+
+    <button type="button">
+
+        Export Password History (PDF)
+
+    </button>
+
+</a>
+
+<br><br>
+
+    <button>
+
+        Download Password History (CSV)
+
+    </button>
+
+</a>
+
+<br><br>
+
+
+    <h2>Search Password History</h2>
+    <a href="/export">
+    <button type="button">
+        Export Password History (CSV)
+    </button>
+</a>
+
+<br><br>
+    <form action="/" method="GET">
+
+    <select name="search">
+
+        <option value="">All Passwords</option>
+
+        <option value="Weak">Weak</option>
+
+        <option value="Medium">Medium</option>
+
+        <option value="Strong">Strong</option>
+
+        <option value="Very Strong">Very Strong</option>
+
+    </select>
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<br>
+
+<form action="/" method="GET">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Enter Strength (Weak, Strong...)">
+
+    <button type="submit">
+
+        Search
+
+    </button>
+
+</form>
+
+<br>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Hashed Password</th>
+            <th>Strength</th>
+            <th>Date</th>
+        </tr>
+
+        <% if (passwords && passwords.length > 0) { %>
+
+            <% passwords.forEach(function(item){ %>
+
+                <tr>
+                    <td><%= item.password %></td>
+                    <td><%= item.strength %></td>
+                    <td><%= item.createdAt.toDateString() %></td>
+                </tr>
+
+            <% }) %>
+
+        <% } else { %>
+
+            <tr>
+                <td colspan="3">No Password History Found</td>
+            </tr>
+
+        <% } %>
+
+    </table>
+
+</div>
+
+<script>
+
+function togglePassword(){
+
+    const password=document.getElementById("password");
+
+    if(password.type==="password"){
+        password.type="text";
+    }else{
+        password.type="password";
+    }
+
+}
+
+function checkStrength(){
+
+    let password=document.getElementById("password").value;
+
+    let result=document.getElementById("liveResult");
+
+    let score=document.getElementById("score");
+
+    let tips=document.getElementById("tips");
+
+    tips.innerHTML="";
+
+    let marks=0;
+
+    if(password.length>=8){
+        marks++;
+    }else{
+        tips.innerHTML+="<li>Minimum 8 characters</li>";
+    }
+
+    if(/[A-Z]/.test(password)){
+        marks++;
+    }else{
+        tips.innerHTML+="<li>Add Uppercase Letter</li>";
+    }
+
+    if(/[a-z]/.test(password)){
+        marks++;
+    }else{
+        tips.innerHTML+="<li>Add Lowercase Letter</li>";
+    }
+
+    if(/[0-9]/.test(password)){
+        marks++;
+    }else{
+        tips.innerHTML+="<li>Add Number</li>";
+    }
+
+    if(/[!@#$%^&*(),.?":{}|<>]/.test(password)){
+        marks++;
+    }else{
+        tips.innerHTML+="<li>Add Special Character</li>";
+    }
+
+    if(marks<=2){
+        result.innerHTML="Weak Password";
+        result.style.color="red";
+    }
+    else if(marks==3){
+        result.innerHTML="Medium Password";
+        result.style.color="orange";
+    }
+    else if(marks==4){
+        result.innerHTML="Strong Password";
+        result.style.color="green";
+    }
+    else{
+        result.innerHTML="Very Strong Password";
+        result.style.color="darkgreen";
+    }
+
+    score.innerHTML="Password Score : "+(marks*20)+"/100";
+
+}
+
+function generatePassword(){
+
+    const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+
+    let password="";
+
+    for(let i=0;i<12;i++){
+        password+=chars.charAt(Math.floor(Math.random()*chars.length));
+    }
+
+    document.getElementById("password").value=password;
+
+    checkStrength();
+
+}
+const strengthFill = document.getElementById("strengthFill");
+
+if (strengthFill) {
+    strengthFill.style.width = strengthFill.dataset.width + "%";
+    strengthFill.style.backgroundColor = strengthFill.dataset.color;
+}
+
+</script>
+
+<footer>
+
+    <p>
+        © 2026 Password Strength Analyzer |
+        Developed by Jagadeeshwar
+    </p>
+
+</footer>
+
+</body>
+
+</html>
